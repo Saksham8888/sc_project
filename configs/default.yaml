@@ -1,0 +1,137 @@
+# =============================================================================
+# CMSAN - Cross-Modal Spike Alignment Network
+# Default Configuration
+# =============================================================================
+# This file contains the default configuration that merges model and training
+# settings. Override specific values via model.yaml or training.yaml.
+
+project:
+  name: "CMSAN"
+  version: "1.0.0"
+  description: "Cross-Modal Spike Alignment Network"
+  seed: 42
+  device: "auto"  # "auto", "cuda", "cpu"
+
+# --- Model Defaults ---
+model:
+  # Spiking neuron parameters
+  neuron:
+    type: "lif"            # Leaky Integrate-and-Fire
+    threshold: 1.0
+    decay: 0.9             # Membrane potential decay (beta)
+    reset: "subtract"      # "zero" or "subtract"
+    surrogate:
+      enabled: true
+      function: "fast_sigmoid"  # "fast_sigmoid", "arctan", "straight_through"
+      slope: 25.0
+
+  # Encoder settings
+  encoders:
+    vision:
+      method: "rate"       # rate coding
+      input_dim: 512       # Feature dimension (e.g., from CNN backbone)
+      hidden_dim: 256
+      spike_dim: 128
+      num_steps: 20        # Temporal resolution
+
+    audio:
+      method: "temporal"   # temporal coding
+      input_dim: 128       # Mel spectrogram bins
+      hidden_dim: 256
+      spike_dim: 128
+      num_steps: 20
+
+    text:
+      enabled: false
+      method: "burst"      # spike burst encoding
+      input_dim: 300       # Word embedding dimension
+      hidden_dim: 256
+      spike_dim: 128
+      num_steps: 20
+
+  # Alignment module
+  alignment:
+    spike_dim: 128
+    coincidence_window: 3      # Temporal window for coincidence detection (timesteps)
+    num_coincidence_neurons: 64
+    sync_threshold: 0.5
+    use_lateral_inhibition: true
+    readout: "mean"            # "mean", "max", "last"
+
+  # Classification head
+  classifier:
+    hidden_dim: 64
+    num_classes: 2             # aligned / not aligned
+    dropout: 0.3
+
+# --- Training Defaults ---
+training:
+  epochs: 100
+  batch_size: 32
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  optimizer: "adam"            # "adam", "adamw", "sgd"
+  scheduler:
+    type: "cosine"             # "cosine", "step", "plateau"
+    warmup_epochs: 5
+    min_lr: 1.0e-6
+
+  # Loss
+  loss:
+    type: "alignment"         # "alignment", "cross_entropy", "combined"
+    spike_regularization: 0.01
+    temporal_weight: 0.1
+
+  # Learning rule
+  learning_rule: "surrogate"  # "surrogate" or "stdp"
+  stdp:
+    a_plus: 0.01
+    a_minus: -0.012
+    tau_plus: 20.0
+    tau_minus: 20.0
+
+  # Logging & checkpointing
+  log_interval: 10            # Log every N batches
+  checkpoint_interval: 5      # Save every N epochs
+  checkpoint_dir: "checkpoints"
+  log_dir: "logs"
+
+  # Early stopping
+  early_stopping:
+    enabled: true
+    patience: 15
+    min_delta: 1.0e-4
+
+# --- Data Defaults ---
+data:
+  dataset: "dummy"            # "dummy", "lrs2", "voxceleb", "custom"
+  data_dir: "data/raw"
+  num_workers: 4
+  pin_memory: true
+
+  dummy:
+    num_samples: 1000
+    num_steps: 20
+    vision_dim: 512
+    audio_dim: 128
+    alignment_ratio: 0.5      # Fraction of aligned samples
+
+  preprocessing:
+    vision:
+      resize: [224, 224]
+      normalize: true
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
+    audio:
+      sample_rate: 16000
+      n_mels: 128
+      n_fft: 1024
+      hop_length: 512
+
+# --- Evaluation ---
+evaluation:
+  metrics: ["accuracy", "precision", "recall", "f1", "spike_stats"]
+  visualization:
+    enabled: true
+    output_dir: "results/visualizations"
+    formats: ["png", "pdf"]

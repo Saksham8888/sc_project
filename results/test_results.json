@@ -1,0 +1,50 @@
+{
+  "accuracy": 0.5266666412353516,
+  "precision": {
+    "per_class": [
+      0.5266666412353516,
+      0.0
+    ],
+    "macro": 0.2633333206176758
+  },
+  "recall": {
+    "per_class": [
+      1.0,
+      0.0
+    ],
+    "macro": 0.5
+  },
+  "f1": {
+    "per_class": [
+      0.6899563074111938,
+      0.0
+    ],
+    "macro": 0.3449781537055969
+  },
+  "confusion_matrix": [
+    [
+      79,
+      0
+    ],
+    [
+      71,
+      0
+    ]
+  ],
+  "spike_statistics": {
+    "vision_spikes_rate": 0.12656250596046448,
+    "vision_spikes_active": 0.6328125,
+    "audio_spikes_rate": 0.1114872619509697,
+    "audio_spikes_active": 0.46875,
+    "coincidence_spikes_rate": 0.0,
+    "coincidence_spikes_active": 0.0
+  },
+  "latency": {
+    "mean_ms": 27.158820000113337,
+    "std_ms": 4.077233545352402,
+    "min_ms": 21.011400000134017,
+    "max_ms": 32.7421999991202,
+    "total_s": 0.1357941000005667
+  },
+  "losses": {}
+}

@@ -1,0 +1,51 @@
+# =============================================================================
+# CMSAN - Model Configuration
+# =============================================================================
+# Override these values to experiment with different model architectures.
+
+model:
+  neuron:
+    type: "lif"
+    threshold: 1.0
+    decay: 0.9
+    reset: "subtract"
+    surrogate:
+      enabled: true
+      function: "fast_sigmoid"
+      slope: 25.0
+
+  encoders:
+    vision:
+      method: "rate"
+      input_dim: 512
+      hidden_dim: 256
+      spike_dim: 128
+      num_steps: 20
+
+    audio:
+      method: "temporal"
+      input_dim: 128
+      hidden_dim: 256
+      spike_dim: 128
+      num_steps: 20
+
+    text:
+      enabled: false
+      method: "burst"
+      input_dim: 300
+      hidden_dim: 256
+      spike_dim: 128
+      num_steps: 20
+
+  alignment:
+    spike_dim: 128
+    coincidence_window: 3
+    num_coincidence_neurons: 64
+    sync_threshold: 0.5
+    use_lateral_inhibition: true
+    readout: "mean"
+
+  classifier:
+    hidden_dim: 64
+    num_classes: 2
+    dropout: 0.3
